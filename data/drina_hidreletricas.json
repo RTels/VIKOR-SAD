@@ -1,0 +1,150 @@
+{
+  "fonte": "Opricovic & Tzeng (2007), §5, Tabela 1 e pesos de §5.2 e Tabela 5",
+  "alternativas": [
+    "A1",
+    "A2",
+    "A3",
+    "A4",
+    "A5",
+    "A6"
+  ],
+  "criterios": [
+    "Lucro",
+    "Custos",
+    "Energia total",
+    "Energia de pico",
+    "Casas realocadas",
+    "Área alagada",
+    "Vilas deslocadas",
+    "Proteção ambiental"
+  ],
+  "tipos": [
+    "beneficio",
+    "custo",
+    "beneficio",
+    "beneficio",
+    "custo",
+    "custo",
+    "custo",
+    "beneficio"
+  ],
+  "matriz": [
+    [
+      4184.3,
+      5211.9,
+      5021.3,
+      5566.1,
+      5060.5,
+      4317.9
+    ],
+    [
+      2914.0,
+      3630.0,
+      3920.5,
+      3957.9,
+      3293.5,
+      2925.9
+    ],
+    [
+      407.2,
+      501.7,
+      504.0,
+      559.5,
+      514.1,
+      432.8
+    ],
+    [
+      251.0,
+      308.3,
+      278.6,
+      335.3,
+      284.2,
+      239.3
+    ],
+    [
+      195,
+      282,
+      12,
+      167,
+      69,
+      12
+    ],
+    [
+      244,
+      346,
+      56,
+      268,
+      90,
+      55
+    ],
+    [
+      15,
+      21,
+      3,
+      16,
+      7,
+      3
+    ],
+    [
+      2.41,
+      1.41,
+      4.42,
+      3.36,
+      4.04,
+      4.36
+    ]
+  ],
+  "pesos": {
+    "W1": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "W2": [
+      2,
+      2,
+      2,
+      2,
+      1,
+      1,
+      1,
+      1
+    ],
+    "W3": [
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2
+    ],
+    "W4": [
+      1,
+      1,
+      1,
+      1,
+      3.2,
+      3.2,
+      3.2,
+      3.2
+    ],
+    "W5": [
+      0.13,
+      0.149,
+      0.152,
+      0.137,
+      0.154,
+      0.083,
+      0.154,
+      0.043
+    ]
+  },
+  "observacao_pesos": "Pesos de W1 a W4 são os impressos em [B] (não normalizados); o código normaliza. W5 é a linha 'New weights' da Tabela 5 (3 casas)."
+}

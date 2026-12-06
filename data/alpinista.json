@@ -1,0 +1,49 @@
+{
+  "fonte": "Opricovic & Tzeng (2004), §5, Tabelas 1 e 2",
+  "alternativas": [
+    "A1",
+    "A2",
+    "A3"
+  ],
+  "criterios": [
+    "Risco",
+    "Altitude (m)"
+  ],
+  "tipos": [
+    "custo",
+    "beneficio"
+  ],
+  "matriz": [
+    [
+      1,
+      2,
+      5
+    ],
+    [
+      3000,
+      3750,
+      4500
+    ]
+  ],
+  "pesos": {
+    "padrao": [
+      0.5,
+      0.5
+    ]
+  },
+  "problema_phi": {
+    "descricao": "phi1 = f1 + 5 e phi2 = f2/1000 - 1",
+    "matriz": [
+      [
+        6,
+        7,
+        10
+      ],
+      [
+        2,
+        2.75,
+        3.5
+      ]
+    ]
+  }
+}

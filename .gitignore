@@ -1,0 +1,10 @@
+__pycache__/
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+.venv/
+.DS_Store
+# gerados pelo uso da CLI
+cenarios_*.json
+relatorio_*.md
