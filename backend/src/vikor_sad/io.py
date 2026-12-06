@@ -94,6 +94,9 @@ def caso_de_csv(texto: str, nome: str = "caso", pesos: Optional[str] = None, arq
     sep = ";" if ";" in linhas_brutas[0] else ","
     linhas = list(csv.reader(linhas_brutas, delimiter=sep))
     cab = [c.strip() for c in linhas[0]]
+    if _sem_acento(cab[0]) == "posicao" and "alternativa" in [_sem_acento(c) for c in cab]:
+        raise ErroDeEntrada("Este arquivo é o resultado exportado (ranking), não os dados do problema. "
+                            "Para reaproveitar os dados, use \"Baixar meus dados (CSV)\" ou o modelo de CSV.")
     if [_sem_acento(c) for c in cab[:3]] != ["criterio", "tipo", "peso"] or len(cab) < 5:
         raise ErroDeEntrada(f"O cabeçalho do CSV deve ser: criterio{sep}tipo{sep}peso{sep}A1{sep}A2{sep}... (ao menos 2 alternativas). "
                             f"Encontrado: {sep.join(cab)}.")

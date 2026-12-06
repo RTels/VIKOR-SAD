@@ -207,3 +207,8 @@ def test_serve_o_site_compilado_quando_existe(tmp_path):
     c = TestClient(criar_app(frontend_dist=tmp_path))
     assert c.get("/").text == "<html>site</html>"
     assert c.get("/api/saude").json()["status"] == "ok"          # a API continua acessível
+
+
+def test_importar_o_csv_de_resultado_explica_a_diferenca():
+    r = enviar("posicao;alternativa;Q;S;R;no_conjunto_de_compromisso\r\n1;A2;0;0,375;0,25;sim\r\n")
+    assert r.status_code == 422 and "resultado exportado" in r.json()["detail"] and "Baixar meus dados" in r.json()["detail"]

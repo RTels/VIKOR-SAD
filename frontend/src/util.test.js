@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { estiloAlternativa, fmt, paraApi, paraFormulario, vazio } from "./util.js";
+import { dadosParaCsv, estiloAlternativa, fmt, paraApi, paraFormulario, vazio } from "./util.js";
 
 const dados = (extra = {}) => ({
   alternativas: ["A1", "A2"], criterios: ["Preço", "Conforto"], tipos: ["custo", "beneficio"],
@@ -41,5 +41,12 @@ describe("utilitários", () => {
     expect(estiloAlternativa(r, "A3")).toBe("#B71C1C");
     expect(estiloAlternativa(r, "A5")).toBe("#1E3A5F");
     expect(estiloAlternativa(r, "A1")).toBe("#64748B");
+  });
+});
+
+describe("dadosParaCsv", () => {
+  it("gera o formato da importação, com vírgula decimal", () => {
+    const csv = dadosParaCsv(dados({ matriz: [["30.5", "20"], ["7", "5"]] }));
+    expect(csv).toBe("criterio;tipo;peso;A1;A2\r\nPreço;custo;2;30,5;20\r\nConforto;beneficio;1;7;5\r\n");
   });
 });

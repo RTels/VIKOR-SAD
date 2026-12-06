@@ -4,7 +4,7 @@ import Analises from "./Analises.jsx";
 import { GLOSSARIO } from "./glossario.js";
 import Resultado from "./Resultado.jsx";
 import TabelaDados from "./TabelaDados.jsx";
-import { MODELO_CSV, baixar, paraApi, paraFormulario, vazio } from "./util.js";
+import { MODELO_CSV, baixar, dadosParaCsv, paraApi, paraFormulario, vazio } from "./util.js";
 
 const ARTIGO = "https://doi.org/10.1016/j.ejor.2006.01.020";
 
@@ -114,6 +114,9 @@ export default function App() {
             </label>
             <button className="link-btn" onClick={() => baixar(new Blob(["﻿" + MODELO_CSV], { type: "text/csv" }), "modelo_vikor.csv")}>
               Baixar modelo de CSV
+            </button>
+            <button className="link-btn" onClick={() => baixar(new Blob(["\ufeff" + dadosParaCsv(dados)], { type: "text/csv" }), "meus_dados_vikor.csv")}>
+              Baixar meus dados (CSV)
             </button>
             <button className="link-btn" onClick={() => { setDados(vazio()); setExemplo(null); setResultado(null); }}>Começar do zero</button>
           </div>

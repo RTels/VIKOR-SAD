@@ -23,7 +23,7 @@ If both hold, the solution is unique. Otherwise the system returns a **compromis
 
 The web app is written for people who do not know the method:
 
-- **Data entry:** an editable table of alternatives and criteria, with a "higher is better / lower is better" choice per criterion, **CSV import** (with a downloadable template) and ready-made examples from the articles.
+- **Data entry:** an editable table of alternatives and criteria, with a "higher is better / lower is better" choice per criterion, **CSV import** (with a downloadable template, and a button to download your own data in the same format) and ready-made examples from the articles.
 - **Result in plain language:** the solution, the two conditions (with icons *and* words), a ranking table, and charts of `Q` and of `S × R`.
 - **"Check against the article":** for the example cases, compares every computed value with the published one and reports which match and which have a documented difference.
 - **"What if something changes?":** sensitivity to the parameter `v` (exact breakpoints), sensitivity to each weight, implicit trade-offs (you can enter your own and recompute the weights), and comparison with TOPSIS, PROMETHEE and the ELECTRE II indices (the indices only, not the full ELECTRE II ranking).

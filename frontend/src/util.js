@@ -63,6 +63,20 @@ export function baixar(blob, nome) {
 export const MODELO_CSV =
   "criterio;tipo;peso;Carro A;Carro B;Carro C\nPreço (mil reais);custo;2;30;20;25\nConforto (nota);beneficio;1;7;5;9\n";
 
+// Dados do formulário -> CSV no mesmo formato aceito pela importação (separador ";", vírgula decimal)
+export function dadosParaCsv(dados) {
+  const campo = (t) => {
+    const x = String(t).trim();
+    return /[;"\n]/.test(x) ? `"${x.replace(/"/g, '""')}"` : x;
+  };
+  const num = (t) => String(t).trim().replace(".", ",");
+  const linhas = [["criterio", "tipo", "peso", ...dados.alternativas.map(campo)].join(";")];
+  dados.criterios.forEach((c, i) => {
+    linhas.push([campo(c), dados.tipos[i], num(dados.pesos[i]), ...dados.matriz[i].map(num)].join(";"));
+  });
+  return linhas.join("\r\n") + "\r\n";
+}
+
 export const estiloAlternativa = (resultado, nome) => {
   if (resultado.solucao[0] === nome) return COR.solucao;
   if (resultado.solucao.includes(nome)) return COR.conjunto;
