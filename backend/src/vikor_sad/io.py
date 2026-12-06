@@ -86,11 +86,11 @@ def _ler_json(caminho: Path, pesos) -> Caso:
     return _montar(caminho.stem, d["matriz"], tipos, pesos_por_nome, d.get("alternativas"), d.get("criterios"), pesos)
 
 
-def _ler_csv(caminho: Path, pesos) -> Caso:
-    texto = caminho.read_text(encoding="utf-8-sig")
-    linhas_brutas = [l for l in texto.splitlines() if l.strip()]
+def caso_de_csv(texto: str, nome: str = "caso", pesos: Optional[str] = None, arquivo: str = "o CSV") -> Caso:
+    """Monta um Caso a partir do texto de um CSV (formato descrito no topo do módulo)."""
+    linhas_brutas = [l for l in texto.lstrip("\ufeff").splitlines() if l.strip()]
     if len(linhas_brutas) < 2:
-        raise ErroDeEntrada(f"O arquivo {caminho.name} precisa de um cabeçalho e ao menos uma linha de critério.")
+        raise ErroDeEntrada(f"{arquivo} precisa de um cabeçalho e ao menos uma linha de critério.")
     sep = ";" if ";" in linhas_brutas[0] else ","
     linhas = list(csv.reader(linhas_brutas, delimiter=sep))
     cab = [c.strip() for c in linhas[0]]
@@ -106,7 +106,11 @@ def _ler_csv(caminho: Path, pesos) -> Caso:
         tipos.append(_tipo(linha[1], f"Linha {n}"))
         pesos_lista.append(_numero(linha[2], f"Linha {n}, coluna peso", sep == ";"))
         matriz.append([_numero(v, f'Linha {n}, coluna "{a}"', sep == ";") for a, v in zip(alternativas, linha[3:])])
-    return _montar(caminho.stem, matriz, tipos, {"padrao": pesos_lista}, alternativas, criterios, pesos)
+    return _montar(nome, matriz, tipos, {"padrao": pesos_lista}, alternativas, criterios, pesos)
+
+
+def _ler_csv(caminho: Path, pesos) -> Caso:
+    return caso_de_csv(caminho.read_text(encoding="utf-8-sig"), caminho.stem, pesos, f"O arquivo {caminho.name}")
 
 
 def carregar_caso(caminho, pesos: Optional[str] = None) -> Caso:
@@ -151,3 +155,15 @@ def resultado_para_dict(problema: Problema, resultado) -> Dict:
     d["criterios"] = list(problema.criterios)
     d["tipos"] = list(problema.tipos)
     return d
+
+
+def resultado_para_csv(resultado, separador: str = ";") -> str:
+    """CSV do ranking. Com ";" usa vírgula decimal (Excel em português); com "," usa ponto."""
+    def n(x):
+        t = f"{x:.6f}".rstrip("0").rstrip(".") or "0"
+        return t.replace(".", ",") if separador == ";" else t
+    linhas = [separador.join(["posicao", "alternativa", "Q", "S", "R", "no_conjunto_de_compromisso"])]
+    for k, j in enumerate(resultado.ranking_Q):
+        linhas.append(separador.join([str(k + 1), resultado.alternativas[j], n(resultado.Q[j]), n(resultado.S[j]),
+                                      n(resultado.R[j]), "sim" if j in resultado.conjunto else "nao"]))
+    return "\r\n".join(linhas) + "\r\n"

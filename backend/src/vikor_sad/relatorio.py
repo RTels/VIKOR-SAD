@@ -55,29 +55,41 @@ def _melhor_em(r: Resultado, a1: int) -> str:
     return f"{nome} não é a melhor nem em S nem em R."
 
 
-def texto_resultado(nome_caso: str, problema: Problema, pesos_nome: str, r: Resultado, md: bool = False) -> str:
-    n, J = problema.n_criterios, problema.n_alternativas
+def explicar_resultado(r: Resultado) -> dict:
+    """Frases em português sobre o resultado: titulo, motivo (vazio se solução única), c1 e c2."""
     a1, a2 = r.ranking_Q[0], r.ranking_Q[1]
     nomes = r.alternativas
     gap = r.Q[a2] - r.Q[a1]
-    out = [f"Caso: {nome_caso} | {J} alternativas, {n} critérios | pesos: {pesos_nome} | v = {num(r.v, 2)}\n\n"]
     if r.unica:
-        out.append(f"Solução de compromisso: {nomes[r.conjunto[0]]} (solução única).\n")
+        titulo, motivo = f"Solução de compromisso: {nomes[r.conjunto[0]]} (solução única).", ""
     else:
-        out.append(f"Conjunto de compromisso: {lista(r.solucao)}. Não há uma única vencedora.\n")
+        titulo = f"Conjunto de compromisso: {lista(r.solucao)}. Não há uma única vencedora."
         if not r.c1 and r.c2:
-            out.append(f"Motivo: C1 não foi atendida. A vantagem de {nomes[a1]} sobre {nomes[a2]} é pequena demais; "
-                       "entram no conjunto todas as alternativas a menos de DQ de distância em Q.\n")
+            motivo = (f"C1 não foi atendida. A vantagem de {nomes[a1]} sobre {nomes[a2]} é pequena demais; "
+                      "entram no conjunto todas as alternativas a menos de DQ de distância em Q.")
         elif r.c1 and not r.c2:
-            out.append(f"Motivo: C2 não foi atendida. {nomes[a1]} lidera em Q, mas não é a melhor em S nem em R; "
-                       f"entram {nomes[a1]} e {nomes[a2]}.\n")
+            motivo = (f"C2 não foi atendida. {nomes[a1]} lidera em Q, mas não é a melhor em S nem em R; "
+                      f"entram {nomes[a1]} e {nomes[a2]}.")
         else:
-            out.append("Motivo: C1 e C2 não foram atendidas. Vale a regra adotada neste sistema "
-                       "(ver docs/notas_metodologicas.md).\n")
+            motivo = ("C1 e C2 não foram atendidas. Vale a regra adotada neste sistema "
+                      "(ver docs/notas_metodologicas.md).")
+    return {
+        "titulo": titulo, "motivo": motivo,
+        "c1": f"{'atendida' if r.c1 else 'NÃO atendida'}. Q da 2ª menos Q da 1ª = {num(gap)}; mínimo DQ = {num(r.DQ)}.",
+        "c2": f"{'atendida' if r.c2 else 'NÃO atendida'}. {_melhor_em(r, a1)}",
+    }
+
+
+def texto_resultado(nome_caso: str, problema: Problema, pesos_nome: str, r: Resultado, md: bool = False) -> str:
+    n, J = problema.n_criterios, problema.n_alternativas
+    nomes, e = r.alternativas, explicar_resultado(r)
+    out = [f"Caso: {nome_caso} | {J} alternativas, {n} critérios | pesos: {pesos_nome} | v = {num(r.v, 2)}\n\n",
+           e["titulo"] + "\n"]
+    if e["motivo"]:
+        out.append("Motivo: " + e["motivo"] + "\n")
     out.append("\nCondições:\n")
-    out.append(f"  C1, vantagem aceitável: {'atendida' if r.c1 else 'NÃO atendida'}. "
-               f"Q da 2ª menos Q da 1ª = {num(gap)}; mínimo DQ = {num(r.DQ)}.\n")
-    out.append(f"  C2, estabilidade: {'atendida' if r.c2 else 'NÃO atendida'}. {_melhor_em(r, a1)}\n")
+    out.append(f"  C1, vantagem aceitável: {e['c1']}\n")
+    out.append(f"  C2, estabilidade: {e['c2']}\n")
     out.append("\nRanking por Q (em Q, S e R, menor valor é melhor):\n")
     linhas = [[str(k + 1), nomes[j], num(r.Q[j]), num(r.S[j]), num(r.R[j]),
                "sim" if j in r.conjunto else "não"] for k, j in enumerate(r.ranking_Q)]
@@ -89,6 +101,16 @@ def texto_resultado(nome_caso: str, problema: Problema, pesos_nome: str, r: Resu
 
 
 # ---------------------------------------------------------------------- sensibilidade ao v ----
+
+def descrever_evento(nomes: Sequence[str], e: dict) -> str:
+    """Frase sobre um ponto de mudança de `eventos_v` (sem o valor de v)."""
+    partes = []
+    if e["lider_mudou"]:
+        partes.append(f"o líder passa de {nomes[e['lider_antes']]} para {nomes[e['lider_depois']]}")
+    if e["c1_mudou"]:
+        partes.append("C1 passa de " + ("atendida para não atendida" if e["c1_antes"] else "não atendida para atendida"))
+    return "; ".join(partes) or "a ordem das alternativas ou o conjunto de compromisso muda"
+
 
 def texto_sensibilidade_v(problema: Problema, md: bool = False, **kw) -> str:
     nomes = problema.alternativas
@@ -105,14 +127,7 @@ def texto_sensibilidade_v(problema: Problema, md: bool = False, **kw) -> str:
     else:
         linhas_ev = ["Pontos exatos de mudança:\n"]
         for e in eventos:
-            partes = []
-            if e["lider_mudou"]:
-                partes.append(f"o líder passa de {nomes[e['lider_antes']]} para {nomes[e['lider_depois']]}")
-            if e["c1_mudou"]:
-                partes.append("C1 passa de " + ("atendida para não atendida" if e["c1_antes"] else "não atendida para atendida"))
-            if not partes:
-                partes.append("a ordem das alternativas ou o conjunto de compromisso muda")
-            linhas_ev.append(f"  - v = {num(e['v'], 4)}: {'; '.join(partes)}.\n")
+            linhas_ev.append(f"  - v = {num(e['v'], 4)}: {descrever_evento(nomes, e)}.\n")
         out.append("".join(linhas_ev))
     return "\n".join(out)
 

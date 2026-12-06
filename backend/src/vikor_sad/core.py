@@ -71,11 +71,11 @@ def vikor(
     if normalizar_pesos:
         pesos = tuple(w / soma for w in problema.pesos)
         if abs(soma - 1.0) > 1e-9:
-            avisos.append(f"Pesos normalizados (soma original {soma:g}).")
+            avisos.append(f"Pesos normalizados (soma original {soma:g}).".replace(".", ","))
     else:
         pesos = problema.pesos
         if abs(soma - 1.0) > 1e-9:
-            avisos.append(f"Pesos não normalizados (soma {soma:g}); S, R e Q usam os pesos como dados.")
+            avisos.append(f"Pesos não normalizados (soma {soma:g}); S, R e Q usam os pesos como dados.".replace(".", ","))
 
     f_estrela, f_menos = _extremos(problema, ideal_fixo)
 
