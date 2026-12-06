@@ -1,2 +1,4 @@
-# Usado pela Vercel para a função Python em api/index.py (veja README)
--r backend/requirements.txt
+# Used by Vercel for the Python function in api/index.py. Keep in sync with backend/requirements.txt.
+fastapi>=0.110
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9
