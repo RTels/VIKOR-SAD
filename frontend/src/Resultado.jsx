@@ -62,6 +62,17 @@ export default function Resultado({ resultado, corpo, exemplo }) {
         </table>
       </div>
 
+      <details className="como-ler">
+        <summary>Como ler esta tabela</summary>
+        <ul>
+          <li><strong>S</strong>: distância total até o melhor em todos os critérios. Menor é melhor.</li>
+          <li><strong>R</strong>: distância até o melhor no pior critério da alternativa. Menor é melhor.</li>
+          <li><strong>Q</strong>: junta S e R (com v = {fmt(resultado.v)}). A de menor Q lidera.</li>
+          <li><strong>C1</strong>: a líder precisa superar a segunda por pelo menos DQ = {fmt(resultado.dq)} em Q.</li>
+          <li><strong>C2</strong>: a líder também precisa ser a melhor em S ou em R.</li>
+        </ul>
+      </details>
+
       {resultado.avisos.map((a) => <p key={a} className="aviso">{a}</p>)}
 
       <div className="grade2">

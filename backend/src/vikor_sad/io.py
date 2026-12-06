@@ -166,4 +166,14 @@ def resultado_para_csv(resultado, separador: str = ";") -> str:
     for k, j in enumerate(resultado.ranking_Q):
         linhas.append(separador.join([str(k + 1), resultado.alternativas[j], n(resultado.Q[j]), n(resultado.S[j]),
                                       n(resultado.R[j]), "sim" if j in resultado.conjunto else "nao"]))
+    q = [resultado.Q[j] for j in resultado.ranking_Q]
+    sim = lambda b: "sim" if b else "nao"
+    linhas += ["", separador.join(["parametro_ou_conclusao", "valor"]),
+               separador.join(["solucao", " ".join(resultado.solucao)]),
+               separador.join(["solucao_unica", sim(resultado.unica)]),
+               separador.join(["C1_vantagem_aceitavel", sim(resultado.c1)]),
+               separador.join(["C2_estabilidade", sim(resultado.c2)]),
+               separador.join(["v", n(resultado.v)]),
+               separador.join(["DQ", n(resultado.DQ)]),
+               separador.join(["Q2_menos_Q1", n(q[1] - q[0]) if len(q) > 1 else ""])]
     return "\r\n".join(linhas) + "\r\n"

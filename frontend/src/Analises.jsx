@@ -174,7 +174,7 @@ function AbaComparacao({ corpo }) {
   return (
     <div>
       <p className="ajuda">
-        O mesmo problema resolvido por outros métodos conhecidos. Em TOPSIS (C*) e PROMETHEE (Φ), maior é melhor; em ELECTRE II (d*), menor é melhor.
+        O mesmo problema resolvido por outros métodos conhecidos. Em TOPSIS (C*) e PROMETHEE (Φ), maior é melhor; nos índices do ELECTRE II (d*), menor é melhor.
       </p>
       <Estado e={e} />
       {e.dados && (
@@ -195,7 +195,7 @@ function AbaComparacao({ corpo }) {
           <p>Melhor alternativa por método: {Object.entries(e.dados.melhores).map(([m, a]) => `${m}: ${a}`).join("; ")}.</p>
           <p className="ajuda">
             Verificação nos seus dados: PROMETHEE Φ = −J·S + c (diferença máxima {e.dados.identidades.promethee_phi.toExponential(1)});
-            ELECTRE II d* = R/máx(w) (diferença máxima {e.dados.identidades.electre_d.toExponential(1)}).
+            Índice d* do ELECTRE II = R/máx(w) (diferença máxima {e.dados.identidades.electre_d.toExponential(1)}).
           </p>
         </>
       )}

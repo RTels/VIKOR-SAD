@@ -26,8 +26,8 @@ The web app is written for people who do not know the method:
 - **Data entry:** an editable table of alternatives and criteria, with a "higher is better / lower is better" choice per criterion, **CSV import** (with a downloadable template) and ready-made examples from the articles.
 - **Result in plain language:** the solution, the two conditions (with icons *and* words), a ranking table, and charts of `Q` and of `S × R`.
 - **"Check against the article":** for the example cases, compares every computed value with the published one and reports which match and which have a documented difference.
-- **"What if something changes?":** sensitivity to the parameter `v` (exact breakpoints), sensitivity to each weight, implicit trade-offs (you can enter your own and recompute the weights), and comparison with TOPSIS, PROMETHEE and ELECTRE II.
-- **Export:** results as CSV (Excel-friendly, `;` separator with decimal comma, or `,` with decimal point).
+- **"What if something changes?":** sensitivity to the parameter `v` (exact breakpoints), sensitivity to each weight, implicit trade-offs (you can enter your own and recompute the weights), and comparison with TOPSIS, PROMETHEE and the ELECTRE II indices (the indices only, not the full ELECTRE II ranking).
+- **Export:** results as CSV (Excel-friendly, `;` separator with decimal comma, or `,` with decimal point): the ranking plus a summary block with the solution, C1, C2, `v`, `DQ` and the margin `Q(A2) - Q(A1)`.
 - Accessible by keyboard, with labelled fields, tab navigation with arrow keys, plain-text errors that say what to fix, a notice when the data changed since the last calculation, and a layout that works on a phone.
 
 ![Sensitivity to v](docs/img/w_analises_v.png)
@@ -83,10 +83,18 @@ docker run -p 8000:8000 vikor-sad
 
 ## Deployment
 
-Both options below are free-tier friendly. **They were prepared but not deployed from the development environment**, so check each platform's current free-plan terms and test after the first deploy.
+Both options below fit free plans. **They were prepared but not deployed from the development environment**, so check each platform's current free-plan terms and run the smoke check after the first deploy.
 
-- **Docker (Render, Fly.io, Hugging Face Spaces, a university VM, ...):** the root `Dockerfile` builds the site and serves it together with the API on `$PORT`. Create a web service from this repository, choose "Docker", and expose the port. If the site and the API end up on different origins, set `VIKOR_CORS_ORIGINS` on the API (comma-separated origins) and `VITE_API_URL` when building the site.
 - **Vercel:** `vercel.json` builds the site as static files (`frontend/dist`) and `api/index.py` exposes the FastAPI app as a serverless function under `/api`. Import the repository in Vercel and deploy with the default settings. Functions have a time limit on the free plan; the weight-stability analysis takes about 4 seconds on the Drina case.
+- **Docker (Hugging Face Spaces, Render, a university VM, ...):** the root `Dockerfile` builds the site and serves it together with the API on `$PORT` (default 8000). For a Hugging Face Space (SDK: Docker), run `deploy/publicar_hf.sh <space git url>`; it pushes the current commit with the Space header (`deploy/huggingface_README.md`). If the site and the API end up on different origins, set `VIKOR_CORS_ORIGINS` on the API (comma-separated origins) and `VITE_API_URL` when building the site.
+
+After deploying, check the public URL (home page, API, and the slowest endpoint):
+
+```bash
+python scripts/smoke.py https://your-app.example
+```
+
+Continuous integration (`.github/workflows/ci.yml`) runs the backend and frontend tests and the site build on every push.
 
 Environment variables: `VIKOR_CORS_ORIGINS` (allowed origins; defaults to the local dev server) and `VIKOR_FRONTEND_DIST` (folder of the built site; when set, the API also serves it).
 
@@ -117,9 +125,9 @@ Interactive documentation is served by FastAPI at `/docs`.
 | `POST /api/sensibilidade/v` | Exact breakpoints in `v` and the lines of `Q(v)`. |
 | `POST /api/sensibilidade/pesos` | Stability interval of each weight (`modo`: `conjunto` or `lider`). |
 | `POST /api/tradeoffs` | Implicit trade-offs; with `tr`, new weights and the new result. |
-| `POST /api/comparacao` | TOPSIS, PROMETHEE, ELECTRE II and the algebraic identities. |
+| `POST /api/comparacao` | TOPSIS, PROMETHEE, ELECTRE II indices and the algebraic identities. |
 | `POST /api/importar/csv` | Upload a CSV (max 1 MB) and get the problem as JSON. |
-| `POST /api/exportar/csv` | The ranking as a CSV file. |
+| `POST /api/exportar/csv` | The ranking and a summary of the conclusion as a CSV file. |
 
 Errors come back as HTTP 422 with `{"detail": "<what happened and what to do>"}`, in Portuguese.
 

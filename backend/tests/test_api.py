@@ -142,6 +142,7 @@ def test_exportar_csv_excel_e_ponto(exemplos):
     texto = r.content.decode("utf-8")
     assert texto.startswith("﻿posicao;alternativa;Q;S;R;no_conjunto_de_compromisso")
     assert "1;A2;0;0,375;0,25;sim" in texto
+    assert "solucao;A2" in texto and "C1_vantagem_aceitavel;sim" in texto and "v;0,5" in texto and "DQ;" in texto
     r2 = cliente.post("/api/exportar/csv?separador=,", json=corpo(exemplos["alpinista"]))
     assert "1,A2,0,0.375,0.25,sim" in r2.content.decode("utf-8")
     assert cliente.post("/api/exportar/csv?separador=x", json=corpo(exemplos["alpinista"])).status_code == 422
