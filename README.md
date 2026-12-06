@@ -6,7 +6,7 @@ A web decision support system (DSS) for multi-criteria decision making based on 
 >
 > **Authors:** Rafael Teles and Diego Rafael
 
-**Live demo:** _add the public link here after deploying (see [Deployment](#deployment))_
+**Live demo:** https://vikor-sad-amzf.vercel.app (hosted on Vercel's free plan; see [Deployment](#deployment))
 
 **Base article:** Opricovic, S.; Tzeng, G.-H. (2007). *Extended VIKOR method in comparison with outranking methods.* European Journal of Operational Research 178(2), 514–529. [doi:10.1016/j.ejor.2006.01.020](https://doi.org/10.1016/j.ejor.2006.01.020)
 
@@ -83,7 +83,7 @@ docker run -p 8000:8000 vikor-sad
 
 ## Deployment
 
-Both options below fit free plans. **They were prepared but not deployed from the development environment**, so check each platform's current free-plan terms and run the smoke check after the first deploy.
+The live demo runs on Vercel's free plan (Hobby). The Docker image is an alternative that was prepared but not deployed; check each platform's current free-plan terms before relying on it.
 
 - **Vercel:** `vercel.json` builds the site as static files (`frontend/dist`) and `api/index.py` exposes the FastAPI app as a serverless function under `/api`. Import the repository in Vercel and deploy with the default settings. Functions have a time limit on the free plan; the weight-stability analysis takes about 4 seconds on the Drina case.
 - **Docker (Hugging Face Spaces, Render, a university VM, ...):** the root `Dockerfile` builds the site and serves it together with the API on `$PORT` (default 8000). For a Hugging Face Space (SDK: Docker), run `deploy/publicar_hf.sh <space git url>`; it pushes the current commit with the Space header (`deploy/huggingface_README.md`). If the site and the API end up on different origins, set `VIKOR_CORS_ORIGINS` on the API (comma-separated origins) and `VITE_API_URL` when building the site.
