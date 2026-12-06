@@ -71,6 +71,15 @@ Estas divergências foram encontradas ao reproduzir [A] e [B]. Nenhuma fórmula 
 - Vermelho marca a solução de compromisso e azul-petróleo marca as demais do conjunto. Marcadores, hachura e rótulos repetem essa informação, para não depender da cor.
 - Pontos praticamente iguais (por exemplo, A1 e A2 em W1) ficam sobrepostos no S × R; o rótulo evita as colisões, mas não separa os marcadores.
 
+## 3.5. API e interface web (`backend/app`, `frontend/`)
+
+- **API:** FastAPI como camada fina sobre `vikor_sad`; as regras de cálculo não são reescritas. Erros de entrada viram HTTP 422 com `{"detail": "<o que houve e o que fazer>"}`, em português.
+- **Limites de uso:** até 50 critérios e 200 alternativas por problema; análise de estabilidade de pesos até 15 critérios e 50 alternativas (cada critério custa cerca de meio segundo no caso do Drina); CSV de até 1 MB.
+- **Sem estado:** nada é gravado no servidor. O estado fica no navegador e a API recebe o problema completo a cada chamada.
+- **Gráficos:** vêm do navegador (Recharts) a partir dos dados da API. `viz.py` (matplotlib) continua só para a CLI.
+- **Conferência com o artigo:** `/api/conferencia` compara cada valor calculado com o publicado em `data/referencias_publicadas.json`. Em Drina com W5 há 6 valores marcados como "diferença conhecida" (até 0,004); ver item 2 das divergências.
+- **Deploy:** `Dockerfile` (site e API na mesma porta) e `vercel.json` com `api/index.py`. Não foram executados em um serviço real durante o desenvolvimento.
+
 ## 4. Limitações do método
 
 - **Dependência do conjunto de alternativas:** f\* e f⁻ saem do conjunto dado. Incluir ou excluir uma alternativa pode mudar o ranking. A opção `ideal_fixo` evita isso, mas obriga o decisor a definir um ideal.

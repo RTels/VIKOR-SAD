@@ -1,0 +1,2 @@
+# Usado pela Vercel para a função Python em api/index.py (veja README)
+-r backend/requirements.txt
